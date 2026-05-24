@@ -1,0 +1,697 @@
+cd<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spotify Clone</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Circular', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: #000;
+            color: #fff;
+            overflow: hidden;
+        }
+
+        .app-container {
+            display: grid;
+            grid-template-columns: 240px 1fr;
+            grid-template-rows: 1fr 90px;
+            height: 100vh;
+            gap: 8px;
+            padding: 8px;
+            background: #000;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            background: #000;
+            padding: 24px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #fff;
+            padding: 0 12px;
+        }
+
+        .logo i {
+            font-size: 2rem;
+        }
+
+        .nav-links {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 12px;
+            border-radius: 8px;
+            color: #b3b3b3;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+
+        .nav-item:hover, .nav-item.active {
+            color: #fff;
+            background: #282828;
+        }
+
+        .nav-item i {
+            font-size: 1.25rem;
+            width: 24px;
+        }
+
+        .library-section {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            overflow: hidden;
+        }
+
+        .library-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 12px;
+        }
+
+        .library-header h2 {
+            font-size: 1rem;
+            color: #fff;
+        }
+
+        .add-playlist-btn {
+            background: none;
+            border: none;
+            color: #b3b3b3;
+            font-size: 1.25rem;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 50%;
+            transition: all 0.2s;
+        }
+
+        .add-playlist-btn:hover {
+            color: #fff;
+            background: #282828;
+        }
+
+        .playlist-list {
+            flex: 1;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .playlist-item {
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            color: #b3b3b3;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+        }
+
+        .playlist-item:hover {
+            background: #282828;
+            color: #fff;
+        }
+
+        /* Main Content */
+        .main-content {
+            background: linear-gradient(180deg, #1a1a1a 0%, #000 100%);
+            padding: 24px;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            position: sticky;
+            top: 0;
+            background: linear-gradient(180deg, #0a0a0a 0%, transparent 100%);
+            padding: 16px 0;
+            z-index: 10;
+        }
+
+        .nav-arrows {
+            display: flex;
+            gap: 16px;
+        }
+
+        .arrow-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: rgba(0,0,0,0.7);
+            border: none;
+            color: #fff;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .user-menu {
+            background: rgba(0,0,0,0.7);
+            padding: 4px 12px 4px 4px;
+            border-radius: 24px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+        }
+
+        .user-avatar {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: #535353;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .greeting {
+            font-size: 0.9rem;
+            color: #fff;
+        }
+
+        /* Content Sections */
+        h2.section-title {
+            font-size: 1.5rem;
+            margin-bottom: 16px;
+            color: #fff;
+        }
+
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+
+        .card {
+            background: #181818;
+            padding: 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .card:hover {
+            background: #282828;
+        }
+
+        .card-image {
+            width: 100%;
+            aspect-ratio: 1;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            background: #333;
+        }
+
+        .card-title {
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 8px;
+            font-size: 1rem;
+        }
+
+        .card-desc {
+            color: #b3b3b3;
+            font-size: 0.875rem;
+            line-height: 1.4;
+        }
+
+        .play-btn-overlay {
+            position: absolute;
+            right: 16px;
+            bottom: 140px;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: #1db954;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transform: translateY(8px);
+            transition: all 0.3s;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.3);
+        }
+
+        .card:hover .play-btn-overlay {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .card-wrapper {
+            position: relative;
+        }
+
+        /* Player Bar */
+        .player-bar {
+            background: #181818;
+            border-top: 1px solid #282828;
+            padding: 16px;
+            display: grid;
+            grid-template-columns: 1fr 2fr 1fr;
+            align-items: center;
+            gap: 16px;
+            position: relative;
+        }
+
+        .now-playing {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .now-playing-image {
+            width: 56px;
+            height: 56px;
+            border-radius: 6px;
+            background: #333;
+        }
+
+        .now-playing-info {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .track-name {
+            color: #fff;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .artist-name {
+            color: #b3b3b3;
+            font-size: 0.75rem;
+        }
+
+        .player-controls {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .control-buttons {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .control-btn {
+            background: none;
+            border: none;
+            color: #b3b3b3;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.2s;
+        }
+
+        .control-btn:hover {
+            color: #fff;
+        }
+
+        .play-pause-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: #fff;
+            color: #000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+        }
+
+        .play-pause-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .progress-container {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            width: 100%;
+            max-width: 600px;
+        }
+
+        .time {
+            color: #b3b3b3;
+            font-size: 0.7rem;
+            min-width: 40px;
+        }
+
+        .progress-bar {
+            flex: 1;
+            height: 4px;
+            background: #4d4d4d;
+            border-radius: 2px;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: #b3b3b3;
+            border-radius: 2px;
+            width: 30%;
+        }
+
+        .progress-bar:hover .progress-fill {
+            background: #1db954;
+        }
+
+        /* Volume Controls */
+        .volume-controls {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .volume-slider {
+            width: 100px;
+            height: 4px;
+            background: #4d4d4d;
+            border-radius: 2px;
+            cursor: pointer;
+        }
+
+        .volume-fill {
+            height: 100%;
+            background: #b3b3b3;
+            border-radius: 2px;
+            width: 70%;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 12px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #5a5a5a;
+            border-radius: 6px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #7a7a7a;
+        }
+
+        @media (max-width: 768px) {
+            .app-container {
+                grid-template-columns: 1fr;
+            }
+            .sidebar {
+                display: none;
+            }
+            .player-bar {
+                grid-template-columns: 1fr auto;
+            }
+            .volume-controls {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo">
+                <i class="fab fa-spotify"></i>
+                <span>Spotify</span>
+            </div>
+
+            <nav class="nav-links">
+                <a href="#" class="nav-item active">
+                    <i class="fas fa-home"></i>
+                    <span>Home</span>
+                </a>
+                <a href="#" class="nav-item">
+                    <i class="fas fa-search"></i>
+                    <span>Search</span>
+                </a>
+                <a href="#" class="nav-item">
+                    <i class="fas fa-book"></i>
+                    <span>Your Library</span>
+                </a>
+            </nav>
+
+            <div class="library-section">
+                <div class="library-header">
+                    <h2>Playlists</h2>
+                    <button class="add-playlist-btn">
+                        <i class="fas fa-plus"></i>
+                    </button>
+                </div>
+                <div class="playlist-list" id="playlist-list">
+                    <div class="playlist-item">Liked Songs</div>
+                    <div class="playlist-item">My Playlist #1</div>
+                    <div class="playlist-item">Road Trip</div>
+                    <div class="playlist-item">Workout Mix</div>
+                    <div class="playlist-item">Chill Vibes</div>
+                    <div class="playlist-item">Study Session</div>
+                    <div class="playlist-item">Party Hits</div>
+                    <div class="playlist-item">90s Classics</div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="top-bar">
+                <div class="nav-arrows">
+                    <button class="arrow-btn">
+                        <i class="fas fa-chevron-left"></i>
+                    </button>
+                    <button class="arrow-btn">
+                        <i class="fas fa-chevron-right"></i>
+                    </button>
+                </div>
+                <div class="user-menu">
+                    <div class="user-avatar">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <span class="greeting">Good afternoon</span>
+                </div>
+            </div>
+
+            <section>
+                <h2 class="section-title">Good afternoon</h2>
+                <div class="grid-container" id="quick-picks">
+                    <!-- Quick pick cards will be generated by JS -->
+                </div>
+            </section>
+
+            <section>
+                <h2 class="section-title">Made for you</h2>
+                <div class="grid-container" id="made-for-you">
+                    <!-- Made for you cards will be generated by JS -->
+                </div>
+            </section>
+
+            <section>
+                <h2 class="section-title">Your top mixes</h2>
+                <div class="grid-container" id="top-mixes">
+                    <!-- Top mixes cards will be generated by JS -->
+                </div>
+            </section>
+        </main>
+
+        <!-- Player Bar -->
+        <footer class="player-bar">
+            <div class="now-playing">
+                <div class="now-playing-image" id="now-playing-image"></div>
+                <div class="now-playing-info">
+                    <div class="track-name" id="track-name">Select a song</div>
+                    <div class="artist-name" id="artist-name">--</div>
+                </div>
+                <button class="control-btn">
+                    <i class="far fa-heart"></i>
+                </button>
+            </div>
+
+            <div class="player-controls">
+                <div class="control-buttons">
+                    <button class="control-btn">
+                        <i class="fas fa-random"></i>
+                    </button>
+                    <button class="control-btn">
+                        <i class="fas fa-step-backward"></i>
+                    </button>
+                    <button class="play-pause-btn" id="play-pause">
+                        <i class="fas fa-play"></i>
+                    </button>
+                    <button class="control-btn">
+                        <i class="fas fa-step-forward"></i>
+                    </button>
+                    <button class="control-btn">
+                        <i class="fas fa-redo"></i>
+                    </button>
+                </div>
+                <div class="progress-container">
+                    <span class="time">0:00</span>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progress-fill"></div>
+                    </div>
+                    <span class="time">3:45</span>
+                </div>
+            </div>
+
+            <div class="volume-controls">
+                <button class="control-btn">
+                    <i class="fas fa-microphone"></i>
+                </button>
+                <button class="control-btn">
+                    <i class="fas fa-list"></i>
+                </button>
+                <button class="control-btn">
+                    <i class="fas fa-volume-up"></i>
+                </button>
+                <div class="volume-slider">
+                    <div class="volume-fill"></div>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        // Sample data
+        const cards = {
+            quickPicks: [
+                { title: "Liked Songs", color: "#E1118B" },
+                { title: "Daily Mix 1", color: "#E61E32" },
+                { title: "Chill Hits", color: "#477D95" },
+                { title: "Rock Classics", color: "#8C1932" }
+            ],
+            madeForYou: [
+                { title: "Discover Weekly", desc: "Your weekly mixtape of fresh music." },
+                { title: "Release Radar", desc: "Catch all the latest from artists you follow." },
+                { title: "Daily Mix 1", desc: "The Weeknd, Drake, Post Malone and more" },
+                { title: "Daily Mix 2", desc: "Arctic Monkeys,透明, The Strokes and more" },
+                { title: "Made for You", desc: "Your daily mix of music you love." },
+                { title: "Favorites", desc: "Your most played songs." }
+            ],
+            topMixes: [
+                { title: "Chill Vibes", desc: "Kick back to the best chill music." },
+                { title: "Focus", desc: "Enhance your concentration." },
+                { title: "Sleep", desc: "Drift off into dreamland." },
+                { title: " workout", desc: "Get pumped with these tracks." }
+            ]
+        };
+
+        // Generate cards
+        function generateCards(containerId, data, type = 'normal') {
+            const container = document.getElementById(containerId);
+            container.innerHTML = '';
+
+            data.forEach((item, index) => {
+                const wrapper = document.createElement('div');
+                wrapper.className = 'card-wrapper';
+
+                const card = document.createElement('div');
+                card.className = 'card';
+
+                if (type === 'color') {
+                    card.style.background = item.color;
+                    card.innerHTML = `
+                        <div class="card-title">${item.title}</div>
+                        <button class="play-btn-overlay">
+                            <i class="fas fa-play"></i>
+                        </button>
+                    `;
+                } else {
+                    const imageUrl = `https://picsum.photos/seed/${containerId}-${index}/200/200`;
+                    card.innerHTML = `
+                        <img src="${imageUrl}" class="card-image" alt="${item.title}">
+                        <div class="card-title">${item.title}</div>
+                        <div class="card-desc">${item.desc}</div>
+                        <button class="play-btn-overlay">
+                            <i class="fas fa-play"></i>
+                        </button>
+                    `;
+                }
+
+                wrapper.appendChild(card);
+                container.appendChild(wrapper);
+            });
+        }
+
+        // Play/Pause functionality
+        let isPlaying = false;
+        const playPauseBtn = document.getElementById('play-pause');
+        const progressFill = document.getElementById('progress-fill');
+        const trackName = document.getElementById('track-name');
+        const artistName = document.getElementById('artist-name');
+        const nowPlayingImage = document.getElementById('now-playing-image');
+
+        playPauseBtn.addEventListener('click', () => {
+            isPlaying = !isPlaying;
+            playPauseBtn.innerHTML = isPlaying ? '<i class="fas fa-pause"></i>' : '<i class="fas fa-play"></i>';
+        });
+
+        // Simulate progress
+        let progress = 30;
+        setInterval(() => {
+            if (isPlaying) {
+                progress = (progress + 0.5) % 100;
+                progressFill.style.width = progress + '%';
+            }
+        }, 1000);
+
+        // Click on cards to update now playing
+        document.addEventListener('click', (e) => {
+            if (e.target.closest('.card') || e.target.closest('.playlist-item')) {
+                const clickedElement = e.target.closest('.card') || e.target.closest('.playlist-item');
+                if (clickedElement.classList.contains('card') || clickedElement.textContent.includes('Liked Songs')) {
+                    trackName.textContent = 'Sample Track';
+                    artistName.textContent = 'Sample Artist';
+                    nowPlayingImage.style.background = `url('https://picsum.photos/seed/${Math.random()}/60/60') center/cover`;
+                }
+            }
+        });
+
+        // Initialize
+        generateCards('quick-picks', cards.quickPicks, 'color');
+        generateCards('made-for-you', cards.madeForYou);
+        generateCards('top-mixes', cards.topMixes);
+    </script>
+</body>
+</html>
